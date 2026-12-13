@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMANDES · Panel de Administración</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%233b4d20'/%3E%3Cg fill='none' stroke='%23fffbe8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='18' cy='27' rx='10' ry='2.8'/%3E%3Cpath d='M10 24V17.5C10 16.4 10.9 15.5 12 15.5H24C25.1 15.5 26 16.4 26 17.5V24'/%3E%3Cpath d='M18 15.5V11'/%3E%3Ccircle cx='18' cy='9.5' r='1.5' fill='%23fffbe8'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body class="light-mode">
+  <header class="admin-header">
+    <div class="header-brand" id="admin-home-btn" title="Ir al inicio">
+      <div class="brand-logo-wrap">
+        <svg class="tart-logo-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="18" cy="27" rx="11" ry="3"/>
+          <path d="M10 24V17.5C10 16.4 10.9 15.5 12 15.5H24C25.1 15.5 26 16.4 26 17.5V24"/>
+          <path d="M18 15.5V11"/>
+          <circle cx="18" cy="9.5" r="1.5" fill="currentColor"/>
+        </svg>
+        <h1>AMANDES</h1>
+      </div>
+      <span>Panel de Gestión y Costos</span>
+    </div>
+    <div class="header-right hidden" id="admin-header-controls">
+      <div class="total-revenue-pill">
+        <span>Recaudación:</span>
+        <strong id="header-total-rev">$0</strong>
+      </div>
+      <button type="button" id="open-customizer-btn" class="btn-theme-toggle" title="Configurar y personalizar la web">⚙️ Configurar</button>
+      <a href="../amandesCliente/index.html" class="btn-store-link">Ver Tienda →</a>
+      <button type="button" id="logout-btn" class="btn-gray" style="padding:8px 12px; font-size:0.85rem;">Salir</button>
+    </div>
+  </header>
+
+  <!-- PANTALLA DE ACCESO PRIVADO -->
+  <section id="auth-gate" style="max-width:410px; margin:56px auto; padding:26px; border-radius:14px; border:1.5px solid var(--border-card); background:var(--bg-card); box-shadow:0 6px 20px rgba(0,0,0,0.06);">
+    <h2 style="color:var(--military-primary); margin-bottom:6px; font-size:1.35rem;">Acceso Privado · AMANDES</h2>
+    <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:18px;">Iniciá sesión con tu cuenta autorizada para ver y sincronizar tu gestión en cualquier dispositivo.</p>
+    <form id="login-form">
+      <div class="form-group">
+        <label>Correo electrónico:</label>
+        <input type="email" id="login-email" required placeholder="tu-correo@ejemplo.com" autocomplete="email" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña:</label>
+        <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <p id="login-error" style="color:var(--danger-red); font-size:0.88rem; margin-bottom:10px; min-height:18px;"></p>
+      <button type="submit" id="login-submit-btn" class="btn-military" style="width:100%;">Ingresar</button>
+    </form>
+  </section>
+
+  <!-- PANEL PRINCIPAL (se muestra al iniciar sesión) -->
+  <main class="admin-main hidden" id="admin-main-app">
+    <section id="home-admin-view" class="admin-view">
+      <div class="admin-welcome-box">
+        <h2>Panel de Gestión Interna</h2>
+        <p>Administrá materias primas, recetas con gramajes y empaques, stock, gastos y pedidos sincronizados en la nube.</p>
+      </div>
+      <div class="categories-grid-2x2" id="admin-sections-grid"></div>
+    </section>
+
+    <section id="detail-admin-view" class="admin-view hidden">
+      <div class="detail-top-bar">
+        <button type="button" id="back-to-admin-home" class="btn-back">← Volver al Panel Principal</button>
+        <div class="detail-title-wrap">
+          <div id="detail-admin-icon" class="cat-icon-sm"></div>
+          <div>
+            <h2 id="detail-admin-title">Sección</h2>
+            <p id="detail-admin-subtitle">Detalle y gestión</p>
+          </div>
+        </div>
+      </div>
+      <div id="detail-admin-content" class="detail-content-box"></div>
+    </section>
+  </main>
+
+  <!-- MODAL: Pedido Manual -->
+  <div id="manual-order-modal" class="modal hidden">
+    <div class="modal-backdrop" id="manual-backdrop"></div>
+    <div class="modal-content">
+      <h3 id="manual-order-modal-title">Registrar Pedido Manual</h3>
+      <form id="manual-order-form">
+        <input type="hidden" id="man-edit-id" />
+        <div class="form-group">
+          <label>Nombre del Cliente:</label>
+          <input type="text" id="man-name" required placeholder="Ej: Sofía Gómez" />
+        </div>
+        <div class="form-group">
+          <label>Teléfono:</label>
+          <input type="text" id="man-phone" required placeholder="Ej: 2215551234" />
+        </div>
+        <div class="form-group">
+          <label>Elegí el Producto:</label>
+          <select id="man-product-select" required></select>
+        </div>
+        <div class="form-group">
+          <label>Cantidad:</label>
+          <input type="number" id="man-qty" min="1" step="1" value="1" required />
+        </div>
+        <div id="man-spec-group" class="form-group hidden">
+          <label>Sabor / Relleno / Medida:</label>
+          <select id="man-spec-select"></select>
+        </div>
+        <div id="man-custom-group" class="form-group hidden">
+          <label>Detalle del Pedido (Opción OTRO):</label>
+          <textarea id="man-custom-details" rows="3" placeholder="Anotá acá el producto, sabor, relleno, topping o aclaraciones..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Observaciones adicionales (opcional):</label>
+          <input type="text" id="man-notes" placeholder="Ej: sin azúcar, dedicatoria, bengala, etc." />
+        </div>
+        <div class="form-group">
+          <label>Valor a Cobrar ($):</label>
+          <input type="number" id="man-total" min="0" step="any" required placeholder="Se completa solo al elegir producto" />
+        </div>
+        <div class="form-group">
+          <label>Fecha de Entrega:</label>
+          <input type="date" id="man-date" class="military-calendar-input" required />
+        </div>
+        <div class="form-group">
+          <label>Turno de Entrega:</label>
+          <select id="man-slot">
+            <option value="MAÑANA (10 a 13 hs)">Mañana (10 a 13 hs)</option>
+            <option value="TARDE (17 a 20 hs)">Tarde (17 a 20 hs)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Método de Pago:</label>
+          <select id="man-payment">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="close-manual-modal" class="btn-gray">Cancelar</button>
+          <button type="submit" class="btn-military">Tomar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Materia Prima -->
+  <div id="raw-modal" class="modal hidden">
+    <div class="modal-backdrop" id="raw-backdrop"></div>
+    <div class="modal-content">
+      <h3 id="raw-modal-title">Materia Prima</h3>
+      <form id="raw-form">
+        <input type="hidden" id="raw-edit-id" />
+        <div class="form-group">
+          <label>Nombre del Insumo:</label>
+          <input type="text" id="raw-name" required placeholder="Ej: Harina 0000" />
+        </div>
+        <div class="form-group">
+          <label>Precio por Mayor ($):</label>
+          <input type="number" id="raw-price" min="0" step="any" required placeholder="Ej: 22500" />
+        </div>
+        <div class="form-group">
+          <label>Peso o Cantidad Base (en gramos 'g' o unidades 'u'):</label>
+          <input type="number" id="raw-base-qty" min="1" step="any" required placeholder="Ej: 25000 para 25kg o 30 para maple" />
+        </div>
+        <div class="form-group">
+          <label>Unidad de Medida:</label>
+          <select id="raw-unit">
+            <option value="g">Gramos / ml (g)</option>
+            <option value="u">Unidades (u)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Stock Actual Disponible (misma unidad):</label>
+          <input type="number" id="raw-stock" min="0" step="any" required placeholder="Ej: 25000" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="close-raw-modal" class="btn-gray">Cancelar</button>
+          <button type="submit" class="btn-military">Guardar y Recalcular</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Reponer Stock -->
+  <div id="restock-modal" class="modal hidden">
+    <div class="modal-backdrop" id="restock-backdrop"></div>
+    <div class="modal-content">
+      <h3>Comprar / Reponer Stock</h3>
+      <form id="restock-form">
+        <input type="hidden" id="restock-raw-id" />
+        <p id="restock-raw-label" style="margin-bottom:12px; font-weight:700; color:var(--military-primary);"></p>
+        <div class="form-group">
+          <label>Cantidad Comprada para Sumar al Stock (g o u):</label>
+          <input type="number" id="restock-qty" min="0.1" step="any" required placeholder="Ej: 5000" />
+        </div>
+        <div class="form-group">
+          <label>Monto Gastado en esta Compra ($):</label>
+          <input type="number" id="restock-cost" min="0" step="any" required placeholder="Ej: 6800" />
+        </div>
+        <div class="form-group">
+          <label>Medio de Pago:</label>
+          <select id="restock-payment">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Actualizar Precio por Mayor ($) (opcional):</label>
+          <input type="number" id="restock-new-unit-price" min="0" step="any" placeholder="Dejar vacío si no cambió" />
+        </div>
+        <div class="form-group">
+          <label>Fecha:</label>
+          <input type="date" id="restock-date" class="military-calendar-input" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="close-restock-modal" class="btn-gray">Cancelar</button>
+          <button type="submit" class="btn-military">Confirmar Compra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Anotar Gasto -->
+  <div id="manual-expense-modal" class="modal hidden">
+    <div class="modal-backdrop" id="expense-backdrop"></div>
+    <div class="modal-content">
+      <h3>Registrar Gasto (Día a Día / Mensual)</h3>
+      <form id="manual-expense-form">
+        <div class="form-group">
+          <label>Concepto del Gasto:</label>
+          <input type="text" id="exp-concept" required placeholder="Ej: Reposición empaques, descartables..." />
+        </div>
+        <div class="form-group">
+          <label>Monto del Gasto ($):</label>
+          <input type="number" id="exp-amount" min="0" step="any" required placeholder="Ej: 12000" />
+        </div>
+        <div class="form-group">
+          <label>Medio de Pago:</label>
+          <select id="exp-payment">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia Bancaria">Transferencia Bancaria</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha:</label>
+          <input type="date" id="exp-date" class="military-calendar-input" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="close-expense-modal" class="btn-gray">Cancelar</button>
+          <button type="submit" class="btn-military">Guardar Gasto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Comprobante -->
+  <div id="receipt-modal" class="modal hidden">
+    <div class="modal-backdrop" id="receipt-backdrop-el"></div>
+    <div class="modal-content">
+      <h3>Comprobante de Transferencia</h3>
+      <div id="receipt-modal-body" class="receipt-body"></div>
+      <button type="button" id="close-receipt-modal" class="btn-military">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Configuración y Personalización -->
+  <div id="customizer-modal" class="modal hidden">
+    <div class="modal-backdrop" id="customizer-backdrop"></div>
+    <div class="modal-content">
+      <h3>⚙️ Configurar y Personalizar Web</h3>
+      <div class="form-group">
+        <label>Tema de Pantalla:</label>
+        <button type="button" id="toggle-theme-btn" class="btn-military" style="width:100%;">🌓 Alternar Modo Claro / Oscuro</button>
+      </div>
+      <div class="form-group">
+        <label>Color Principal:</label>
+        <input type="color" id="custom-primary-color" value="#3b4d20" style="height: 45px; cursor: pointer;" />
+      </div>
+      <div class="form-group">
+        <label>Color de Fondo General:</label>
+        <input type="color" id="custom-bg-color" value="#fefbe8" style="height: 45px; cursor: pointer;" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="reset-colors-btn" class="btn-gray">Restaurar Originales</button>
+        <button type="button" id="close-customizer-modal" class="btn-military">Aplicar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
